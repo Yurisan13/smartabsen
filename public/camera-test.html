@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Camera & GPS Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 16px; background: #f1f5f9; color: #0f172a; }
+        .card { background: white; border-radius: 12px; padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+        .ok { color: #15803d; font-weight: bold; }
+        .bad { color: #b91c1c; font-weight: bold; }
+        .warn { color: #b45309; font-weight: bold; }
+        button { width: 100%; padding: 12px; border: 0; border-radius: 10px; color: white; background: #2563eb; font-weight: bold; margin-top: 8px; }
+        video { width: 100%; max-height: 420px; background: #000; border-radius: 12px; margin-top: 12px; }
+        pre { white-space: pre-wrap; word-break: break-word; background: #0f172a; color: #d1fae5; padding: 12px; border-radius: 10px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Test Kamera & GPS</h2>
+        <p><strong>URL:</strong> <span id="url"></span></p>
+        <p><strong>Secure Context:</strong> <span id="secure"></span></p>
+        <p><strong>Protocol:</strong> <span id="protocol"></span></p>
+        <p><strong>Host:</strong> <span id="host"></span></p>
+        <p><strong>User Agent:</strong> <span id="ua"></span></p>
+    </div>
+
+    <div class="card">
+        <button onclick="testCamera()">Test Kamera</button>
+        <video id="video" autoplay playsinline muted></video>
+    </div>
+
+    <div class="card">
+        <button onclick="testGps()">Test GPS</button>
+    </div>
+
+    <div class="card">
+        <h3>Log</h3>
+        <pre id="log"></pre>
+    </div>
+
+<script>
+    const logEl = document.getElementById('log');
+    function log(msg, obj = null) {
+        const line = '[' + new Date().toLocaleTimeString() + '] ' + msg + (obj ? '\n' + JSON.stringify(obj, Object.getOwnPropertyNames(obj), 2) : '') + '\n';
+        logEl.textContent += line;
+        console.log(msg, obj || '');
+    }
+
+    document.getElementById('url').textContent = location.href;
+    document.getElementById('secure').innerHTML = window.isSecureContext ? '<span class="ok">YES</span>' : '<span class="bad">NO</span>';
+    document.getElementById('protocol').textContent = location.protocol;
+    document.getElementById('host').textContent = location.host;
+    document.getElementById('ua').textContent = navigator.userAgent;
+
+    log('Page loaded');
+    log('isSecureContext: ' + window.isSecureContext);
+    log('mediaDevices exists: ' + !!navigator.mediaDevices);
+    log('getUserMedia exists: ' + !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia));
+    log('geolocation exists: ' + !!navigator.geolocation);
+
+    async function testCamera() {
+        log('Starting camera test...');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            log('ERROR: getUserMedia unavailable. Browser tidak mendukung atau halaman tidak secure.');
+            return;
+        }
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'user' },
+                audio: false
+            });
+            document.getElementById('video').srcObject = stream;
+            log('SUCCESS: Camera stream active');
+        } catch (err) {
+            log('CAMERA ERROR: ' + err.name + ' - ' + err.message, err);
+        }
+    }
+
+    function testGps() {
+        log('Starting GPS test...');
+        if (!navigator.geolocation) {
+            log('ERROR: Geolocation unavailable.');
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            pos => log('SUCCESS GPS', {
+                lat: pos.coords.latitude,
+                long: pos.coords.longitude,
+                accuracy: pos.coords.accuracy
+            }),
+            err => log('GPS ERROR: ' + err.code + ' - ' + err.message, err),
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+        );
+    }
+</script>
+</body>
+</html>

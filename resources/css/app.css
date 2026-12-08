@@ -1,0 +1,367 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    html {
+        @apply scroll-smooth antialiased;
+    }
+
+    body {
+        @apply font-sans;
+    }
+
+    ::-webkit-scrollbar {
+        @apply h-1.5 w-1.5;
+    }
+
+    ::-webkit-scrollbar-track {
+        @apply bg-transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        @apply rounded-full bg-slate-300 dark:bg-navy-600;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        @apply bg-teal-500;
+    }
+
+    :focus-visible {
+        @apply outline-none ring-2 ring-teal-500/60 ring-offset-2;
+    }
+
+    ::selection {
+        @apply bg-teal-100 text-teal-900;
+    }
+}
+
+@layer components {
+    .card {
+        @apply rounded-2xl border border-slate-100 bg-white shadow-card dark:border-navy-700/50 dark:bg-navy-800;
+    }
+
+    .card-hover {
+        @apply card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-card-hover;
+    }
+
+    .glass {
+        @apply rounded-2xl border border-white/30 bg-white/70 backdrop-blur-xl dark:border-white/10 dark:bg-navy-800/70;
+    }
+
+    .btn {
+        @apply inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50;
+    }
+
+    .btn-xs {
+        @apply btn px-3 py-1.5 text-xs;
+    }
+
+    .btn-sm {
+        @apply btn px-4 py-2 text-sm;
+    }
+
+    .btn-md {
+        @apply btn px-5 py-2.5 text-sm;
+    }
+
+    .btn-lg {
+        @apply btn px-6 py-3 text-base;
+    }
+
+    .btn-xl {
+        @apply btn px-8 py-4 text-base;
+    }
+
+    .btn-primary {
+        @apply bg-teal-500 text-white shadow-md shadow-teal-500/25 hover:bg-teal-600 hover:shadow-lg hover:shadow-teal-500/30 active:bg-teal-700;
+    }
+
+    .btn-navy {
+        @apply bg-navy-600 text-white hover:bg-navy-700 active:bg-navy-800;
+    }
+
+    .btn-outline {
+        @apply border-2 border-teal-500 text-teal-600 hover:bg-teal-50 dark:text-teal-400 dark:hover:bg-teal-900/20;
+    }
+
+    .btn-ghost {
+        @apply text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-navy-700/50;
+    }
+
+    .btn-danger {
+        @apply bg-red-500 text-white shadow-md shadow-red-500/25 hover:bg-red-600;
+    }
+
+    .btn-success {
+        @apply bg-green-500 text-white hover:bg-green-600;
+    }
+
+    .input {
+        @apply w-full rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm text-navy-800 transition-all duration-200 placeholder:text-slate-400 focus:border-teal-400 focus:ring-2 focus:ring-teal-500/60 dark:border-navy-600 dark:bg-navy-800/80 dark:text-white dark:placeholder:text-slate-500;
+    }
+
+    .input-error {
+        @apply border-red-400 focus:border-red-400 focus:ring-red-400/60;
+    }
+
+    .error-msg {
+        @apply mt-1 flex items-center gap-1 text-xs text-red-500 dark:text-red-400;
+    }
+
+    .label {
+        @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+    }
+
+    .label-required::after {
+        content: ' *';
+        @apply text-red-500;
+    }
+
+    .badge {
+        @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    }
+
+    .badge-hadir,
+    .badge-aktif {
+        @apply bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400;
+    }
+
+    .badge-alpha {
+        @apply bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400;
+    }
+
+    .badge-izin {
+        @apply bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400;
+    }
+
+    .badge-sakit {
+        @apply bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-400;
+    }
+
+    .badge-terlambat {
+        @apply bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400;
+    }
+
+    .badge-nonaktif {
+        @apply bg-slate-100 text-slate-600 dark:bg-slate-700 dark:text-slate-400;
+    }
+
+    .th {
+        @apply px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400;
+    }
+
+    .td {
+        @apply border-b border-slate-100 px-4 py-3.5 text-sm text-slate-700 dark:border-navy-700/50 dark:text-slate-300;
+    }
+
+    .tr-hover {
+        @apply transition-colors hover:bg-slate-50/80 dark:hover:bg-navy-700/30;
+    }
+
+    .nav-link {
+        @apply flex cursor-pointer items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-medium text-slate-400 transition-all duration-200 hover:bg-white/10 hover:text-white;
+    }
+
+    .nav-link.active {
+        @apply bg-teal-500/20 font-semibold text-teal-300;
+        border-left: 3px solid #00b4a6;
+    }
+
+    .skeleton {
+        @apply relative overflow-hidden rounded-lg bg-slate-200 dark:bg-navy-700;
+    }
+
+    .skeleton::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.4) 50%, transparent 100%);
+        background-size: 200% 100%;
+        animation: shimmer 1.5s infinite;
+    }
+
+    .scan-frame {
+        @apply relative overflow-hidden rounded-2xl;
+    }
+
+    .scan-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: linear-gradient(90deg, transparent, #00b4a6, transparent);
+        animation: scanMove 2s ease-in-out infinite;
+    }
+
+    .scan-corner {
+        @apply absolute h-8 w-8 border-teal-400;
+        border-width: 0;
+    }
+
+    .scan-corner.tl {
+        @apply left-3 top-3;
+        border-top-width: 3px;
+        border-left-width: 3px;
+        border-radius: 4px 0 0 0;
+    }
+
+    .scan-corner.tr {
+        @apply right-3 top-3;
+        border-top-width: 3px;
+        border-right-width: 3px;
+        border-radius: 0 4px 0 0;
+    }
+
+    .scan-corner.bl {
+        @apply bottom-3 left-3;
+        border-bottom-width: 3px;
+        border-left-width: 3px;
+        border-radius: 0 0 0 4px;
+    }
+
+    .scan-corner.br {
+        @apply bottom-3 right-3;
+        border-right-width: 3px;
+        border-bottom-width: 3px;
+        border-radius: 0 0 4px 0;
+    }
+
+    .sidebar-collapsed .nav-text,
+    .sidebar-collapsed .nav-chevron,
+    .sidebar-collapsed .nav-badge,
+    .sidebar-collapsed .logo-text,
+    .sidebar-collapsed .user-info {
+        @apply hidden;
+    }
+}
+
+@layer utilities {
+    .animate-shimmer {
+        animation: shimmer 1.5s infinite;
+    }
+
+    .animate-shake {
+        animation: shake 0.5s ease-in-out;
+    }
+
+    .animate-float {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .animate-scan {
+        animation: scanMove 2s ease-in-out infinite;
+    }
+
+    .animate-fade-up {
+        animation: fadeUp 0.4s ease-out both;
+    }
+
+    .stagger-1 {
+        animation-delay: 50ms;
+    }
+
+    .stagger-2 {
+        animation-delay: 100ms;
+    }
+
+    .stagger-3 {
+        animation-delay: 150ms;
+    }
+
+    .stagger-4 {
+        animation-delay: 200ms;
+    }
+
+    .stagger-5 {
+        animation-delay: 250ms;
+    }
+}
+
+@keyframes shimmer {
+    from {
+        background-position: -200% center;
+    }
+
+    to {
+        background-position: 200% center;
+    }
+}
+
+@keyframes shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+
+    15%,
+    45%,
+    75% {
+        transform: translateX(-6px);
+    }
+
+    30%,
+    60%,
+    90% {
+        transform: translateX(6px);
+    }
+}
+
+@keyframes float {
+    0%,
+    100% {
+        transform: translateY(0);
+    }
+
+    50% {
+        transform: translateY(-8px);
+    }
+}
+
+@keyframes scanMove {
+    0%,
+    100% {
+        top: 0%;
+    }
+
+    50% {
+        top: 100%;
+    }
+}
+
+@keyframes fadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(16px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@media print {
+    aside,
+    nav,
+    .no-print,
+    header,
+    .btn-action,
+    .btn-export {
+        display: none !important;
+    }
+
+    body {
+        background: white;
+        color: black;
+    }
+
+    .card {
+        border: 1px solid #e2e8f0;
+        box-shadow: none;
+    }
+
+    main {
+        padding: 0 !important;
+    }
+}

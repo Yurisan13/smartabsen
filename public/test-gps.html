@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test GPS Location</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        h1 {
+            color: #333;
+            margin-top: 0;
+        }
+        .info {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            border-left: 4px solid #2196F3;
+        }
+        .success {
+            background: #e8f5e9;
+            border-left-color: #4CAF50;
+        }
+        .error {
+            background: #ffebee;
+            border-left-color: #f44336;
+        }
+        .warning {
+            background: #fff3e0;
+            border-left-color: #ff9800;
+        }
+        button {
+            background: #2196F3;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        button:hover {
+            background: #1976D2;
+        }
+        .data-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .data-label {
+            font-weight: bold;
+            color: #666;
+        }
+        .data-value {
+            color: #333;
+            font-family: monospace;
+        }
+        #map {
+            width: 100%;
+            height: 400px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>🧪 Test GPS Location</h1>
+        <p>Tool ini untuk mengecek koordinat GPS browser Anda dan menghitung jarak ke sekolah.</p>
+        
+        <button onclick="getLocation()">📍 Dapatkan Lokasi Saya</button>
+        <button onclick="openInMaps()">🗺️ Buka di Google Maps</button>
+        
+        <div id="status" class="info" style="margin-top: 20px;">
+            Klik tombol "Dapatkan Lokasi Saya" untuk memulai...
+        </div>
+        
+        <div id="result" style="display: none;">
+            <h2>📊 Data GPS Anda:</h2>
+            <div class="data-row">
+                <span class="data-label">Latitude:</span>
+                <span class="data-value" id="user-lat">-</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Longitude:</span>
+                <span class="data-value" id="user-long">-</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Akurasi:</span>
+                <span class="data-value" id="accuracy">-</span>
+            </div>
+            
+            <h2>🏫 Data Sekolah:</h2>
+            <div class="data-row">
+                <span class="data-label">Latitude:</span>
+                <span class="data-value">-6.40267821</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Longitude:</span>
+                <span class="data-value">107.45777926</span>
+            </div>
+            <div class="data-row">
+                <span class="data-label">Radius Geofence:</span>
+                <span class="data-value">200 meter</span>
+            </div>
+            
+            <h2>📏 Hasil Perhitungan:</h2>
+            <div id="distance-result"></div>
+            
+            <div id="map"></div>
+        </div>
+    </div>
+
+    <script>
+        const schoolLat = -6.40267821;
+        const schoolLong = 107.45777926;
+        const geofenceRadius = 200;
+        
+        let userLat, userLong;
+        
+        function getLocation() {
+            const statusDiv = document.getElementById('status');
+            statusDiv.className = 'info';
+            statusDiv.innerHTML = '⏳ Mendapatkan lokasi GPS...';
+            
+            if (!navigator.geolocation) {
+                statusDiv.className = 'info error';
+                statusDiv.innerHTML = '❌ Browser Anda tidak mendukung Geolocation';
+                return;
+            }
+            
+            navigator.geolocation.getCurrentPosition(
+                (position) => {
+                    userLat = position.coords.latitude;
+                    userLong = position.coords.longitude;
+                    const accuracy = position.coords.accuracy;
+                    
+                    document.getElementById('user-lat').textContent = userLat.toFixed(8);
+                    document.getElementById('user-long').textContent = userLong.toFixed(8);
+                    document.getElementById('accuracy').textContent = accuracy.toFixed(2) + ' meter';
+                    
+                    const distance = calculateDistance(schoolLat, schoolLong, userLat, userLong);
+                    
+                    const resultDiv = document.getElementById('distance-result');
+                    const isInside = distance <= geofenceRadius;
+                    
+                    resultDiv.className = 'info ' + (isInside ? 'success' : 'error');
+                    resultDiv.innerHTML = `
+                        <h3>${isInside ? '✅ DALAM RADIUS' : '❌ DI LUAR RADIUS'}</h3>
+                        <div class="data-row">
+                            <span class="data-label">Jarak ke Sekolah:</span>
+                            <span class="data-value" style="font-size: 20px; font-weight: bold;">
+                                ${distance.toFixed(2)} meter
+                            </span>
+                        </div>
+                        <div class="data-row">
+                            <span class="data-label">Status:</span>
+                            <span class="data-value">
+                                ${isInside ? 'Absensi BISA dilakukan' : 'Absensi TIDAK BISA dilakukan'}
+                            </span>
+                        </div>
+                        ${!isInside ? `
+                        <div style="margin-top: 15px; padding: 10px; background: rgba(255,255,255,0.5); border-radius: 6px;">
+                            <strong>💡 Solusi:</strong><br>
+                            • Anda ${(distance - geofenceRadius).toFixed(0)} meter terlalu jauh<br>
+                            • Mendekatlah ke lokasi sekolah<br>
+                            • Atau hubungi admin untuk memperbesar radius
+                        </div>
+                        ` : ''}
+                    `;
+                    
+                    statusDiv.className = 'info success';
+                    statusDiv.innerHTML = '✅ Lokasi GPS berhasil didapatkan!';
+                    
+                    document.getElementById('result').style.display = 'block';
+                    
+                    // Load Google Maps
+                    loadMap();
+                },
+                (error) => {
+                    statusDiv.className = 'info error';
+                    let errorMsg = '';
+                    switch(error.code) {
+                        case error.PERMISSION_DENIED:
+                            errorMsg = '❌ Anda menolak akses lokasi. Silakan izinkan akses lokasi di browser.';
+                            break;
+                        case error.POSITION_UNAVAILABLE:
+                            errorMsg = '❌ Informasi lokasi tidak tersedia.';
+                            break;
+                        case error.TIMEOUT:
+                            errorMsg = '❌ Request timeout. Coba lagi.';
+                            break;
+                        default:
+                            errorMsg = '❌ Error tidak diketahui.';
+                    }
+                    statusDiv.innerHTML = errorMsg;
+                }
+            );
+        }
+        
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const R = 6371000; // Earth radius in meters
+            const φ1 = lat1 * Math.PI / 180;
+            const φ2 = lat2 * Math.PI / 180;
+            const Δφ = (lat2 - lat1) * Math.PI / 180;
+            const Δλ = (lon2 - lon1) * Math.PI / 180;
+            
+            const a = Math.sin(Δφ/2) * Math.sin(Δφ/2) +
+                     Math.cos(φ1) * Math.cos(φ2) *
+                     Math.sin(Δλ/2) * Math.sin(Δλ/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            
+            return R * c;
+        }
+        
+        function openInMaps() {
+            if (userLat && userLong) {
+                window.open(`https://www.google.com/maps/dir/${userLat},${userLong}/${schoolLat},${schoolLong}`, '_blank');
+            } else {
+                alert('Dapatkan lokasi Anda terlebih dahulu!');
+            }
+        }
+        
+        function loadMap() {
+            const mapDiv = document.getElementById('map');
+            mapDiv.innerHTML = `
+                <iframe 
+                    width="100%" 
+                    height="400" 
+                    frameborder="0" 
+                    style="border:0; border-radius: 8px;"
+                    src="https://www.google.com/maps/embed/v1/directions?key=AIzaSyBFw0Qbyq9zTFTd-tUY6dZWTgaQzuU17R8&origin=${userLat},${userLong}&destination=${schoolLat},${schoolLong}&mode=walking"
+                    allowfullscreen>
+                </iframe>
+            `;
+        }
+    </script>
+</body>
+</html>
